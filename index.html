@@ -100,7 +100,12 @@
 <div id="p-score" class="pn on">
 <section>
   <div class="h2">Sport Health Scorecard — All Sports</div>
-  <div class="cap">Composite score (0–10) across 6 dimensions. All columns are auto-scored from live data. Hover <span class="info-btn" style="cursor:default;pointer-events:none;display:inline-flex">i</span> on any column header for methodology details.</div>
+  <div class="cap">Composite score (0–10) across 6 dimensions. All columns are auto-scored from live data (MSSQL · Snowflake · Jira).</div>
+
+  <div class="note" style="margin-bottom:14px;">
+    <b>How to use</b>
+    <p>All 6 dimensions are auto-scored from real data (MSSQL + Snowflake + Jira). Hover the <b>I</b> icon on any column header to see what it measures, the data source, scoring thresholds, and why each sport got its score. The composite recalculates with weights shown under each column.</p>
+  </div>
 
   <div class="legend">
     <span><span class="pill s10">9-10</span> Excellent</span>
@@ -117,7 +122,7 @@
       <th>#</th>
       <th>Sport</th>
       <th class="tc">Content<br>Quality<br><span style="color:var(--ac);font-weight:400">30%</span>
-        <span class="info-btn">i<div class="info-tip">
+        <span class="info-btn">I<div class="info-tip">
           <span class="tip-title">Content Quality — what is it?</span>
           Measures the % of Video Users (VUs) with <b>missing critical events</b> — goals, points, wickets, etc. that should appear in auto-generated highlights but don't.<br><br>
           <b>Source:</b> Snowflake <code>MISSING_CRITICAL_ALL_SPORTS_VU_LIST</code> (Kesem Cohen's analytics pipeline). YTD 2026 data.<br><br>
@@ -134,7 +139,7 @@
         </div></span>
       </th>
       <th class="tc">Data<br>Provider<br><span style="color:var(--ac);font-weight:400">20%</span>
-        <span class="info-btn">i<div class="info-tip">
+        <span class="info-btn">I<div class="info-tip">
           <span class="tip-title">Data Provider — what is it?</span>
           Rates the quality and reliability of the sport's best data feed. Premium providers (Opta, Sportradar, NBA feeds) deliver richer, faster, more accurate data.<br><br>
           <b>Source:</b> Snowflake <code>MRR_INGESTIONMANAGERTODATAPROVIDER</code> + industry knowledge.<br><br>
@@ -153,7 +158,7 @@
         </div></span>
       </th>
       <th class="tc">Bug<br>Density<br><span style="color:var(--ac);font-weight:400">15%</span>
-        <span class="info-btn">i<div class="info-tip">
+        <span class="info-btn">I<div class="info-tip">
           <span class="tip-title">Bug Density — what is it?</span>
           Weighted bug count from Jira, normalized per 1,000 VUs. Priority weights: P0 = ×4, P1 = ×2, P2 = ×1.<br><br>
           <b>Source:</b> Jira text search by sport name (YTD 2026). Caveat: text-search may undercount vs tagged bugs.<br><br>
@@ -169,7 +174,7 @@
         </div></span>
       </th>
       <th class="tc">Scale<br><span style="color:var(--ac);font-weight:400">10%</span>
-        <span class="info-btn">i<div class="info-tip">
+        <span class="info-btn">I<div class="info-tip">
           <span class="tip-title">Scale & Maturity — what is it?</span>
           Total YTD Video Users (VUs) generated for this sport. Higher volume = more battle-tested pipeline, more client value, more data to train on.<br><br>
           <b>Source:</b> Snowflake <code>MISSING_CRITICAL_ALL_SPORTS_VU_LIST</code> (total VU count).<br><br>
@@ -185,7 +190,7 @@
         </div></span>
       </th>
       <th class="tc">Storylines<br><span style="color:var(--g2);font-weight:400">15%</span>
-        <span class="info-btn">i<div class="info-tip" style="left:auto;right:0;transform:none;">
+        <span class="info-btn">I<div class="info-tip" style="left:auto;right:0;transform:none;">
           <span class="tip-title">Storylines — what is it?</span>
           How many <b>distinct AVGen output video types</b> are actively used for this sport. Each type = a different storyline (e.g., Game Highlights, Condensed Game, Player Highlights, Top X, Period Highlights, etc.).<br><br>
           <b>Source:</b> MSSQL <code>avgen.Rules</code> joined with <code>dbo.Systems</code>. Count of distinct <code>OutputVideoType</code> per ResolverType where rules are active (Inactive=0, IsDeleted=0).<br><br>
@@ -199,34 +204,44 @@
           <span class="tip-link">77 total HighlightTypes exist in the platform. Max used by a single sport: 20.</span>
         </div></span>
       </th>
-      <th class="tc">Vertical<br>/ Stories<br><span style="color:var(--g2);font-weight:400">10%</span>
-        <span class="info-btn">i<div class="info-tip" style="left:auto;right:0;transform:none;">
-          <span class="tip-title">Vertical / Stories — what is it?</span>
-          SDK Story Pages configured for this sport — the interactive vertical format (9:16) for web/mobile. Measures <b>how close the vertical/stories experience is to horizontal video</b>.<br><br>
-          <b>Source:</b> MSSQL <code>Stories.StoryConfiguration</code> joined with <code>dbo.Systems</code>. Count of distinct story configs per ResolverType.<br><br>
-          <b>Scoring:</b> 50+ → 10 | 20-49 → 9 | 10-19 → 8 | 5-9 → 7 | 3-4 → 5 | 1-2 → 3 | 0 → 1
+      <th class="tc">Story<br>: VUID<br><span style="color:var(--g2);font-weight:400">10%</span>
+        <span class="info-btn">I<div class="info-tip" style="left:auto;right:0;transform:none;">
+          <span class="tip-title">Story : VUID — what is it?</span>
+          Compares <b>story pages configured</b> (vertical 9:16 SDK pages) to <b>VU volume</b> (Video User IDs produced). Measures story adoption density relative to how much video content a sport generates.<br><br>
+          <b>Goal metric:</b> story VUs published ÷ video VUs published. Currently proxied by story config count (SDK story pages set up by clients).<br><br>
+          <b>Source:</b> MSSQL <code>Stories.StoryConfiguration</code> × <code>dbo.Systems</code>.<br><br>
+          <b>Scoring (by config count):</b> 50+ → 10 | 20-49 → 9 | 10-19 → 8 | 5-9 → 7 | 3-4 → 5 | 1-2 → 3 | 0 → 1
           <div class="tip-ex">
             <b>Examples:</b><br>
-            • Soccer (75 configs) → 10 — DAZN, LFP, Viaplay, dozens more use story pages<br>
-            • Cricket (30 configs) → 9 — ICC, IPL clients heavily adopt stories<br>
-            • Tennis (0 configs) → 1 — no story pages configured yet<br>
-            • AFL (3 configs) → 5 — early adoption
+            • Soccer (75 configs, 68K VUs) → 10 — massive story adoption across DAZN, LFP, Viaplay<br>
+            • Cricket (30 configs, 1K VUs) → 9 — ICC, IPL lead story adoption<br>
+            • Tennis (0 configs, 35K VUs) → 1 — zero story pages despite huge video scale<br>
+            • AFL (3 configs, 3 VUs) → 5 — early adoption
           </div>
-          <span class="tip-link">9 sports have at least 1 Story configuration. 15 sports have zero.</span>
+          <span class="tip-link">9 sports have ≥1 story config. 15 sports have zero.</span>
         </div></span>
       </th>
       <th class="tc" style="min-width:85px">Composite</th>
-      <th>Missing %</th>
+      <th>Missing %
+        <span class="info-btn">I<div class="info-tip" style="left:auto;right:0;transform:none;">
+          <span class="tip-title">Missing % — what is it?</span>
+          The raw <b>% of VUs (Video User IDs) where at least one critical event is missing</b> from the auto-generated highlight — goals, points, wickets, etc. that should be there but aren't.<br><br>
+          This is the underlying number that drives the <b>Content Quality</b> score. Shown here as context so you can see the actual rate, not just the score.<br><br>
+          <b>Source:</b> Snowflake <code>MISSING_CRITICAL_ALL_SPORTS_VU_LIST</code> (Kesem Cohen's pipeline). YTD 2026.
+          <div class="tip-ex">
+            <b>Reading it:</b><br>
+            • 0.09% (Cricket) → nearly perfect<br>
+            • 2.32% (Soccer) → 1 in 43 VUs has a missing event<br>
+            • 33.39% (Baseball) → 1 in 3 VUs is broken
+          </div>
+        </div></span>
+      </th>
       <th>Providers</th>
     </tr></thead>
     <tbody id="mainBody"></tbody>
   </table>
   </div>
 
-  <div class="note" style="margin-top:18px;">
-    <b>How to use</b>
-    <p>All 6 dimensions are now auto-scored from real data (MSSQL + Snowflake + Jira). Hover the <b>i</b> icon on each column header to see exactly what it measures, the data source, scoring thresholds, and why each sport got its score. The composite recalculates with weights shown under each column. To override any cell, use the Quality Scale tab to understand the definitions.</p>
-  </div>
 </section>
 </div>
 
